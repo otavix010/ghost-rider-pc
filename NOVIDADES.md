@@ -3,6 +3,14 @@
 O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atualização tem um título
 "## <data> · <versão>" e o texto em português (### pt), inglês (### en) e espanhol (### es). As mais novas ficam em cima.
 
+## 02/12/2026 · 0.1.5
+### pt
+- **Pasta no lugar da ISO:** se você escolher uma pasta, o gerador usa a .iso que estiver nela (até 2 níveis abaixo, como o launcher). Sem nenhuma, ele diz o que achou na pasta (ISO compactada, imagem em outro formato, arquivos extraídos do disco, imagem incompleta ou pasta vazia), em português, inglês e espanhol, em vez de um erro genérico.
+### en
+- **Folder instead of the ISO:** if you choose a folder, the generator uses the .iso inside it (up to 2 levels down, like the launcher). If there is none, it says what it found in the folder (compressed ISO, image in another format, files extracted from the disc, incomplete image or empty folder), in Portuguese, English and Spanish, instead of a generic error.
+### es
+- **Carpeta en lugar de la ISO:** si eliges una carpeta, el generador usa la .iso que haya en ella (hasta 2 niveles abajo, como el launcher). Si no hay ninguna, dice lo que encontró en la carpeta (ISO comprimida, imagen en otro formato, archivos extraídos del disco, imagen incompleta o carpeta vacía), en portugués, inglés y español, en lugar de un error genérico.
+
 ## 23/11/2026 · 0.1.4
 ### pt
 - **Pasta do port copiada ou movida depois de gerar**: a compilação parava no CMake ("CMakeCache.txt directory ... is different"). Agora o gerador apaga a compilação antiga e compila de novo na pasta nova.
