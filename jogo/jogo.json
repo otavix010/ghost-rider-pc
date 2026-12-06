@@ -1,14 +1,27 @@
 {
   "nome": "Ghost Rider",
-  "serial": "SLES-54317",
-  "elf": "SLES_543.17",
+  "serial": "SLUS-21306",
+  "elf": "SLUS_213.06",
   "cd_root": "",
   "exe": "ghostrider.exe",
+  "icone_capa": "https://otavix-launcher.otavix-launcher-servidor.workers.dev/v1/arquivos/arte/ghost-rider/capa.png",
   "iso_sha1": [
-    "e3f0bb28b4a1a0c98f045f9eddb56b7b7640b4af"
+    "b2d3b644361ca6c67741894689bae4930ca3c86b"
   ],
   "elf_sha1": [
-    "ca2f5fa8b1b7214d67c4e87343cc36474318b94a"
+    "727134733512c3c03c7a3f87a7094082330a90c5"
   ],
-  "versao": "europeia, SLES-54317"
+  "versao": "americana, SLUS-21306",
+  "ambiente": {
+    "PS2X_VU1_NATIVO": "1",
+    "PS2X_GS_THREAD": "1",
+    "PS2X_MTVU": "0",
+    "PS2X_GS_FILA": "65536",
+    "PS2X_MTVU_FILA": "2048",
+    "PS2X_GS_THREADS": "4",
+    "PS2X_GS_GIRO": "0",
+    "PS2X_RELOGIO_REAL": "1",
+    "PS2X_ESTADOS": "1",
+    "PS2X_MC_SIO2": "1"
+  }
 }

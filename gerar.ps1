@@ -48,12 +48,12 @@ if ($R -match ' ') { throw "Coloque o projeto numa pasta sem espaços (agora: $R
 $JOGO = Get-Content -Raw -Encoding UTF8 (Join-Path $R 'jogo\jogo.json') | ConvertFrom-Json
 
 # motor do port: pacote fechado (tradutor, bibliotecas do runtime, cabeçalhos e o build do jogo), um por versão
-$MOTOR_VERSAO = '0.1.2'
+$MOTOR_VERSAO = '0.1.39'
 $MOTOR_NOME = "otx-motor-ps2-$MOTOR_VERSAO"
 $MOTOR_URL = "https://github.com/otavix010/otx-motor-ps2/releases/download/v$MOTOR_VERSAO/$MOTOR_NOME.zip"
 # cópia no servidor do launcher (o mesmo arquivo; vem primeiro, o GitHub fica de reserva)
 $MOTOR_ESPELHO = "https://otavix-launcher.otavix-launcher-servidor.workers.dev/v1/arquivos/motor/ps2/$MOTOR_NOME.zip"
-$MOTOR_SHA256 = 'f176ad0210c13e8c45b8282fc8c54a0341b751c5ec6f225a0aef60cbfac10380'
+$MOTOR_SHA256 = '03f2815cbbfdbcda5108e6b115af02b4f774b0362589ef853d683d6f10f3cd6f'
 
 $T = Join-Path $R 'trabalho'
 $OUT = Join-Path $R 'out\gerar'
@@ -91,10 +91,66 @@ function Anotar([string]$arq, [string]$texto, [switch]$Novo) {
 # roda um comando pelo cmd (stdout e stderr no log da etapa); falha = exceção com o fim do log
 function Exec([string]$log, [string]$linha) {
     Anotar $log "`r`n> $linha"
-    cmd /c "$linha >> `"$log`" 2>&1"
+    cmd /d /c "$linha >> `"$log`" 2>&1"
     if ($LASTEXITCODE -ne 0) {
         Write-Host (Get-Content $log -Tail 25 | Out-String) -ForegroundColor DarkGray
         throw "falhou (código $LASTEXITCODE): $linha`r`nlog completo: $log"
+    }
+}
+# compilação longa (report 1588): o ninja só escreve uma linha quando um arquivo termina, e os pedaços grandes do
+# código traduzido levam de 5 a 30 min cada. A saída vai para um arquivo à parte e é copiada para o log da etapa;
+# a cada minuto sem linha nova entra "ainda compilando" com o tempo e os passos prontos (é a linha que o launcher mostra)
+function Copiar-Saida([string]$de, [string]$log, [long]$pos, [switch]$Tudo) {
+    if (-not (Test-Path -LiteralPath $de)) { return $pos }
+    try {
+        $fs = New-Object IO.FileStream($de, 'Open', 'Read', 'ReadWrite')
+        try {
+            if ($fs.Length -le $pos) { return $pos }
+            $null = $fs.Seek($pos, 'Begin'); $buf = New-Object byte[] ([int]($fs.Length - $pos))
+            $n = $fs.Read($buf, 0, $buf.Length)
+        } finally { $fs.Dispose() }
+    } catch { return $pos }
+    if (-not $Tudo) { $n = [Array]::LastIndexOf($buf, [byte]10, $n - 1) + 1 }
+    if ($n -le 0) { return $pos }
+    $txt = [Text.Encoding]::Default.GetString($buf, 0, $n)
+    $m = [regex]::Matches($txt, '\[(\d+)/(\d+)\]')
+    if ($m.Count) { $script:PassoNinja = $m[$m.Count - 1].Value }
+    for ($i = 0; ; $i++) {
+        try {
+            $fl = New-Object IO.FileStream($log, 'Append', 'Write', 'ReadWrite')
+            try { $fl.Write($buf, 0, $n) } finally { $fl.Dispose() }
+            break
+        } catch [IO.IOException] { if ($i -ge 50) { throw }; Start-Sleep -Milliseconds 100 }
+    }
+    return $pos + $n
+}
+function ExecPulso([string]$log, [string]$linha) {
+    Anotar $log "`r`n> $linha"
+    $saida = "$log.saida"
+    Remove-Item -LiteralPath $saida -Force -ErrorAction SilentlyContinue
+    $si = New-Object Diagnostics.ProcessStartInfo
+    $si.FileName = $env:ComSpec
+    $si.Arguments = "/d /c $linha > `"$saida`" 2>&1"
+    $si.UseShellExecute = $false; $si.CreateNoWindow = $true
+    $p = [Diagnostics.Process]::Start($si)
+    $t0 = Get-Date; $ultima = $t0; $aviso = $t0; $pos = [long]0; $script:PassoNinja = ''
+    while (-not $p.WaitForExit(5000)) {
+        $novo = Copiar-Saida $saida $log $pos
+        if ($novo -gt $pos) { $pos = $novo; $ultima = Get-Date; continue }
+        if (((Get-Date) - $ultima).TotalSeconds -ge 60) {
+            $min = [int][math]::Floor(((Get-Date) - $t0).TotalMinutes)
+            $pr = if ($script:PassoNinja) { "; $($script:PassoNinja) prontos" } else { '' }
+            Anotar $log "ainda compilando ($min min$pr) / still compiling / todavía compilando"
+            if (((Get-Date) - $aviso).TotalMinutes -ge 5) { Msg "ainda compilando ($min min$pr)"; $aviso = Get-Date }
+            $ultima = Get-Date
+        }
+    }
+    $p.WaitForExit()
+    $null = Copiar-Saida $saida $log $pos -Tudo
+    Remove-Item -LiteralPath $saida -Force -ErrorAction SilentlyContinue
+    if ($p.ExitCode -ne 0) {
+        Write-Host (Get-Content $log -Tail 25 | Out-String) -ForegroundColor DarkGray
+        throw "falhou (código $($p.ExitCode)): $linha`r`nlog completo: $log"
     }
 }
 function Etapa([string]$nome, [scriptblock]$corpo) {
@@ -108,6 +164,51 @@ function Etapa([string]$nome, [scriptblock]$corpo) {
     Set-Content -Path $marca -Value (Get-Date) -Encoding UTF8
     Msg ("{0}: ok ({1:N0} s)" -f $nome, ((Get-Date) - $t0).TotalSeconds)
 }
+# ícone do jogo a partir da capa (a mesma imagem do perfil do launcher): baixa, encaixa num quadrado transparente e grava
+# um .ico com 256 px (PNG) e 64/48/32/16 px (DIB de 32 bits). Só na máquina de quem gera; nada vai para o repositório.
+function IconeDaCapa([string]$url, [string]$saida) {
+    Add-Type -AssemblyName System.Drawing
+    $tmp = "$saida.png"
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -TimeoutSec 25
+    $src = [System.Drawing.Image]::FromFile($tmp)
+    try {
+        $partes = @()
+        foreach ($n in 256, 64, 48, 32, 16) {
+            $bmp = New-Object System.Drawing.Bitmap $n, $n, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+            $g.Clear([System.Drawing.Color]::Transparent)
+            $e = [math]::Min($n / $src.Width, $n / $src.Height)
+            $w = [int]($src.Width * $e); $h = [int]($src.Height * $e)
+            $g.DrawImage($src, [int](($n - $w) / 2), [int](($n - $h) / 2), $w, $h)
+            $g.Dispose()
+            $ms = New-Object IO.MemoryStream
+            if ($n -eq 256) { $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png) }
+            else {
+                $bw = New-Object IO.BinaryWriter $ms
+                $bw.Write([int]40); $bw.Write([int]$n); $bw.Write([int]($n * 2)); $bw.Write([int16]1); $bw.Write([int16]32)
+                $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0)
+                for ($y = $n - 1; $y -ge 0; $y--) { for ($x = 0; $x -lt $n; $x++) { $bw.Write([int]$bmp.GetPixel($x, $y).ToArgb()) } }
+                $linha = [int]([math]::Ceiling($n / 32.0) * 4)
+                $bw.Write((New-Object byte[] ($linha * $n)))
+                $bw.Flush()
+            }
+            $partes += , @($n, $ms.ToArray()); $bmp.Dispose()
+        }
+        $fs = [IO.File]::Create($saida); $o = New-Object IO.BinaryWriter $fs
+        $o.Write([int16]0); $o.Write([int16]1); $o.Write([int16]$partes.Count)
+        $pos = 6 + 16 * $partes.Count
+        foreach ($p in $partes) {
+            $n = $p[0]; $d = $p[1]
+            $o.Write([byte]($n % 256)); $o.Write([byte]($n % 256)); $o.Write([byte]0); $o.Write([byte]0); $o.Write([int16]1); $o.Write([int16]32)
+            $o.Write([int]$d.Length); $o.Write([int]$pos); $pos += $d.Length
+        }
+        foreach ($p in $partes) { $o.Write($p[1]) }
+        $o.Flush(); $fs.Close()
+    } finally { $src.Dispose(); Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+}
+
 function Sha1([string]$arq) {
     $r = Get-FileHash -Algorithm SHA1 -LiteralPath $arq -ErrorAction SilentlyContinue
     if (-not $r) { throw "não consegui ler `"$arq`" (aberto em outro programa, ainda baixando ou só na nuvem, sem cópia local?)" }
@@ -159,7 +260,7 @@ $TMPC = Join-Path $R 'out\tmp'
 New-Item -ItemType Directory -Force $TMPC | Out-Null
 function ComVS([string]$linha) { "call `"$VCVARS`" >nul && set `"TEMP=$TMPC`" && set `"TMP=$TMPC`" && $linha" }
 # sem o Windows SDK o CMake falha em "Detecting C compiler ABI" (RC Pass 1 failed, CMAKE_MT-NOTFOUND): avisa antes
-SemExcecao { cmd /c (ComVS 'where rc.exe mt.exe') *> $null }
+SemExcecao { cmd /d /c (ComVS 'where rc.exe mt.exe') *> $null }
 if ($LASTEXITCODE -ne 0) { throw 'falta o Windows SDK (rc.exe/mt.exe) no Visual Studio Build Tools. Abra o Visual Studio Installer > Modificar > marque "SDK do Windows 11" (ou 10) e gere de novo.' }
 
 # ---------------------------------------------------------------------------- disco
@@ -168,7 +269,7 @@ function Escolher-Iso([string]$texto) {
         Add-Type -AssemblyName System.Windows.Forms
         $d = New-Object System.Windows.Forms.OpenFileDialog
         $d.Title = $texto
-        $d.Filter = 'Imagem de DVD (*.iso)|*.iso|Todos os arquivos (*.*)|*.*'
+        $d.Filter = 'Imagem do disco (*.iso;*.bin;*.img)|*.iso;*.bin;*.img|Todos os arquivos (*.*)|*.*'
         if ($d.ShowDialog() -eq 'OK') { return $d.FileName }
         return ''
     } catch { return (Read-Host $texto) }
@@ -403,7 +504,26 @@ Etapa '2_disco' {
         Msg "AVISO: a ISO não é a cópia testada (SHA-1 $h). Vou conferir o executável do jogo."
     }
     Msg 'extraindo os arquivos do disco para trabalho\disc'
-    Exec $LOG "`"$FERR`" extrai_iso `"$Iso`" `"$T\disc`" --elf `"$($JOGO.elf)`""
+    # 21/11 (reports 1415/1416): ISO de outro jogo que tem port nosso → dizer qual página usar no launcher
+    $IRMAOS = @{ 'SCUS97399' = 'God of War'; 'SCUS97481' = 'God of War II'; 'SLES52326' = 'Spawn: Armageddon';
+                 'SLUS21168' = 'Castlevania: Curse of Darkness'; 'SLUS20733' = 'Castlevania: Lament of Innocence' }
+    try { Exec $LOG "`"$FERR`" extrai_iso `"$Iso`" `"$T\disc`" --elf `"$($JOGO.elf)`"" }
+    catch {
+        $txtLog = Get-Content -LiteralPath $LOG -Raw -ErrorAction SilentlyContinue
+        if ($txtLog -match 'a ISO tem ([^\r\n]+)') {
+            $meu = ($JOGO.serial -replace '[^A-Za-z0-9]', '').ToUpper()
+            foreach ($s in ($Matches[1] -split ',\s*')) {
+                $k = ($s -replace '[^A-Za-z0-9]', '').ToUpper()
+                if ($k -ne $meu -and $IRMAOS.ContainsKey($k)) {
+                    $outro = $IRMAOS[$k]
+                    throw ("esta ISO é do $outro ($s), não do $($JOGO.nome).`r`n  Use a página do $outro no launcher (ou o port dele).`r`n" +
+                           "  This image is $outro ($s), not $($JOGO.nome). Use the $outro page in the launcher.`r`n" +
+                           "  Esta imagen es de $outro ($s), no de $($JOGO.nome). Usa la página de $outro en el launcher.")
+                }
+            }
+        }
+        throw
+    }
     if (-not (Test-Path -LiteralPath $ELF)) {
         # diz de que jogo a ISO é (o SYSTEM.CNF aponta o executável, cujo nome é o serial): ISO do jogo errado é o caso comum
         $cnf = Join-Path $T 'disc\SYSTEM.CNF'
@@ -412,6 +532,11 @@ Etapa '2_disco' {
             $serial = [IO.Path]::GetFileName($Matches[1].Trim()) -replace '_', '-' -replace '\.', ''
             $qual = " Essa ISO é de outro jogo ou versão (serial $serial)."
         }
+        if (-not $qual -and -not (Select-String -LiteralPath $LOG -Pattern '^extra.do: ' -Quiet)) {
+            # a extração não chegou ao fim e não disse por quê (ISO de outra versão o extrai_iso acusa antes, com a lista do que
+            # ela tem): não é ISO errada. Report 1140: um script de inicialização do Prompt de Comando (AutoRun) que encerrava o cmd
+            throw "a extração da ISO não chegou ao fim e o motivo não apareceu (não parece ser ISO errada). Confira o espaço livre no disco e se o antivírus não está bloqueando a pasta $T, e gere de novo. Se repetir, mande o log: $LOG"
+        }
         throw "o executável $($JOGO.elf) não está nessa ISO.$qual Escolha a ISO do $($JOGO.nome), versão $($JOGO.versao)."
     }
     $he = Sha1 $ELF
@@ -419,7 +544,26 @@ Etapa '2_disco' {
         # o extrai_iso pula arquivo que já existe com o mesmo tamanho: um executável estragado de uma extração interrompida ficaria; extrai de novo
         Msg 'o executável extraído não confere: extraindo ele de novo'
         Remove-Item -LiteralPath $ELF -Force
-        Exec $LOG "`"$FERR`" extrai_iso `"$Iso`" `"$T\disc`" --elf `"$($JOGO.elf)`""
+        # 21/11 (reports 1415/1416): ISO de outro jogo que tem port nosso → dizer qual página usar no launcher
+    $IRMAOS = @{ 'SCUS97399' = 'God of War'; 'SCUS97481' = 'God of War II'; 'SLES52326' = 'Spawn: Armageddon';
+                 'SLUS21168' = 'Castlevania: Curse of Darkness'; 'SLUS20733' = 'Castlevania: Lament of Innocence' }
+    try { Exec $LOG "`"$FERR`" extrai_iso `"$Iso`" `"$T\disc`" --elf `"$($JOGO.elf)`"" }
+    catch {
+        $txtLog = Get-Content -LiteralPath $LOG -Raw -ErrorAction SilentlyContinue
+        if ($txtLog -match 'a ISO tem ([^\r\n]+)') {
+            $meu = ($JOGO.serial -replace '[^A-Za-z0-9]', '').ToUpper()
+            foreach ($s in ($Matches[1] -split ',\s*')) {
+                $k = ($s -replace '[^A-Za-z0-9]', '').ToUpper()
+                if ($k -ne $meu -and $IRMAOS.ContainsKey($k)) {
+                    $outro = $IRMAOS[$k]
+                    throw ("esta ISO é do $outro ($s), não do $($JOGO.nome).`r`n  Use a página do $outro no launcher (ou o port dele).`r`n" +
+                           "  This image is $outro ($s), not $($JOGO.nome). Use the $outro page in the launcher.`r`n" +
+                           "  Esta imagen es de $outro ($s), no de $($JOGO.nome). Usa la página de $outro en el launcher.")
+                }
+            }
+        }
+        throw
+    }
         $he = Sha1 $ELF
     }
     if ($JOGO.elf_sha1 -notcontains $he) {
@@ -437,6 +581,15 @@ Etapa '2_disco' {
             $pt = "Edição diferente (outra região/versão): o disco é $txtSerial e o port suporta só $($JOGO.serial) ($($JOGO.versao))."
             $en = "Different edition (another region/version): the disc is $txtSerial and this port only supports $($JOGO.serial)."
             $es = "Edición diferente (otra región/versión): el disco es $txtSerial y este port solo admite $($JOGO.serial)."
+            # 21/11 (reports 1415/1416): a imagem é de OUTRO jogo que tem port nosso → dizer qual página usar no launcher
+            $irmaos = @{ 'SCUS97399' = 'God of War'; 'SCUS97481' = 'God of War II'; 'SLES52326' = 'Spawn: Armageddon';
+                         'SLUS21168' = 'Castlevania: Curse of Darkness'; 'SLUS20733' = 'Castlevania: Lament of Innocence' }
+            if ($irmaos.ContainsKey($lido)) {
+                $outro = $irmaos[$lido]
+                $pt = "Esta imagem é do $outro ($txtSerial), não do $($JOGO.nome). Use a página do $outro no launcher (ou o port dele)."
+                $en = "This image is $outro ($txtSerial), not $($JOGO.nome). Use the $outro page in the launcher (or its port)."
+                $es = "Esta imagen es de $outro ($txtSerial), no de $($JOGO.nome). Usa la página de $outro en el launcher (o su port)."
+            }
         } else {
             $pt = "Executável modificado: o disco é $txtSerial, mas o executável não é o original da versão suportada ($($JOGO.versao)). Pode ser uma cópia com patch, tradução ou hack, ou outra tiragem do disco."
             $en = "Modified executable: the disc is $txtSerial, but its executable is not the original one of the supported version. It may be a patched, translated or hacked copy, or another print of the disc."
@@ -561,6 +714,27 @@ if (-not $Jobs) {
     $Jobs = [math]::Max(1, [math]::Min([Environment]::ProcessorCount, [math]::Floor($livre / 3)))
 }
 $BJ = Join-Path $C 'out\jogo'
+# report 1397: arquivos com data no futuro (relógio do Windows atrasado ou acertado no meio da geração, zip extraído num
+# fuso a oeste) deixam o build.ninja sempre mais velho que as entradas dele, e o ninja reconfigura até desistir
+# ("manifest 'build.ninja' still dirty after 100 tries"). Traz essas datas para agora; devolve quantos arquivos.
+function Corrigir-Datas {
+    $agora = Get-Date; $n = 0
+    foreach ($p in $C, $PAC, (Join-Path $R 'jogo')) {
+        if (-not (Test-Path -LiteralPath $p)) { continue }
+        Get-ChildItem -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue |
+            Where-Object { $_.LastWriteTime -gt $agora.AddMinutes(1) } |
+            ForEach-Object { try { $_.LastWriteTime = $agora; $n++ } catch { } }
+    }
+    return $n
+}
+# o texto apareceu no $LOG depois do byte $de (só a saída da última tentativa)
+function Novo-No-Log([long]$de, [string]$texto) {
+    try {
+        $fs = New-Object IO.FileStream($LOG, 'Open', 'Read', 'ReadWrite')
+        try { $null = $fs.Seek($de, 'Begin'); $s = (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Dispose() }
+        return $s.Contains($texto)
+    } catch { return $false }
+}
 Etapa '6_compilar' {
     # os microprogramas do VU1 compilam com o clang-cl do Visual Studio se ele estiver instalado (mais rápido);
     # sem ele, com o próprio MSVC. O lançador é o otx_ferramentas.exe do motor (subcomando lanca; sem Python)
@@ -568,6 +742,17 @@ Etapa '6_compilar' {
     $pac = $PAC.Replace('\', '/')
     Msg "compilando o jogo ($Jobs compilações em paralelo, motor $VARIANTE; de 5 a 30 min)"
     $cfg = "`"-DOTX_PACOTE=$pac`" -DOTX_VARIANTE=$VARIANTE `"-DPS2X_VU1_LANCADOR=$lancador`""
+    # ícone do jogo (jogo\icone.ico): vira recurso do executável e ícone da janela (motor 0.1.21 em diante)
+    $ico = ((Join-Path $R 'jogo\icone.ico') -replace '\\', '/')
+    # com internet, o ícone vem da capa do jogo (jogo.json: icone_capa, a mesma do launcher); sem ela, fica o do port
+    if ($JOGO.icone_capa) {
+        $icoCapa = Join-Path $T 'icone_capa.ico'
+        if (-not (Test-Path -LiteralPath $icoCapa)) { try { IconeDaCapa $JOGO.icone_capa $icoCapa } catch { Anotar $LOG "ícone da capa não baixou ($_); fica o ícone do port" } }
+        if ((Test-Path -LiteralPath $icoCapa) -and (Get-Item -LiteralPath $icoCapa).Length -gt 1000) { $ico = ($icoCapa -replace '\\', '/') }
+    }
+    if (Test-Path -LiteralPath $ico) { $cfg += " `"-DOTX_ICONE=$ico`"" }
+    $nf = Corrigir-Datas
+    if ($nf -gt 0) { Msg "$nf arquivo(s) com data no futuro (relógio do Windows ou fuso do zip): data corrigida para agora" }
     # 22/11 (report 1451): pasta do port copiada de outro lugar depois de compilar: o cache do CMake guarda a pasta antiga
     # e o cmake recusa ("CMakeCache.txt directory ... is different"); apaga a compilação antiga e compila de novo aqui
     $cacheCM = Join-Path $BJ 'CMakeCache.txt'
@@ -595,7 +780,26 @@ Etapa '6_compilar' {
         }
     }
     Exec $LOG (ComVS "cmake -S `"$C`" -B `"$BJ`" -G Ninja $cfg")
-    Exec $LOG (ComVS "cmake --build `"$BJ`" --target ps2EntryRunner --parallel $Jobs")
+    $l0 = (Get-Item -LiteralPath $LOG).Length
+    try { ExecPulso $LOG (ComVS "cmake --build `"$BJ`" --target ps2EntryRunner --parallel $Jobs") }
+    catch {
+        if (-not (Novo-No-Log $l0 'still dirty after')) { throw }
+        # o laço do ninja mesmo assim (relógio muito atrasado, ou data no futuro fora da pasta do jogo, como os arquivos do
+        # CMake do Visual Studio): sem a regra que refaz o build.ninja, o ninja não tem o que comparar
+        Msg 'o ninja não parou de reconfigurar (datas dos arquivos ou relógio do Windows): compilando sem a reconfiguração automática'
+        $null = Corrigir-Datas
+        Exec $LOG (ComVS "cmake -S `"$C`" -B `"$BJ`" -G Ninja $cfg -DCMAKE_SUPPRESS_REGENERATION=ON")
+        $l1 = (Get-Item -LiteralPath $LOG).Length
+        try { ExecPulso $LOG (ComVS "cmake --build `"$BJ`" --target ps2EntryRunner --parallel $Jobs") }
+        catch {
+            if (-not (Novo-No-Log $l1 'still dirty after')) { throw }
+            throw ("a compilação ficou presa reconfigurando (ninja: build.ninja still dirty).`r`n" +
+                   "  A data e a hora do Windows parecem erradas: acerte o relógio (Configurações > Hora e idioma > Definir a hora automaticamente) e gere de novo.`r`n" +
+                   "  The Windows date and time look wrong: fix the clock (Settings > Time & language > Set time automatically) and generate again.`r`n" +
+                   "  La fecha y la hora de Windows parecen incorrectas: corrige el reloj (Configuración > Hora e idioma > Establecer la hora automáticamente) y genera de nuevo.`r`n" +
+                   "  log: $LOG")
+        }
+    }
     if (-not (Test-Path (Join-Path $BJ 'ps2xRuntime\ps2EntryRunner.exe'))) { throw "o executável não foi gerado (veja $LOG)" }
 }
 

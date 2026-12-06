@@ -7,7 +7,7 @@
 # - no SCE symbol database is used by this Ghidra script
 
 [general]
-input = "disc/SLES_543.17"
+input = "disc/SLUS_213.06"
 output = "gerado"
 ghidra_output = "ghidra_funcoes.csv"
 single_file_output = false
@@ -15,68 +15,68 @@ patch_syscalls = false
 patch_cop0 = true
 patch_cache = true
 stubs = [
-  "SetGsCrt@0x00399DA0",
-  "AddIntcHandler@0x00399E80",
-  "AddIntcHandler@0x00399E90",
-  "RemoveIntcHandler@0x00399EA0",
-  "AddDmacHandler@0x00399EB0",
-  "RemoveDmacHandler@0x00399ED0",
-  "EnableIntc@0x00399EE0",
-  "DisableIntc@0x00399EF0",
-  "EnableDmac@0x00399F00",
-  "DisableDmac@0x00399F10",
-  "CreateThread@0x00399FA0",
-  "DeleteThread@0x00399FB0",
-  "StartThread@0x00399FC0",
-  "ExitDeleteThread@0x00399FE0",
-  "TerminateThread@0x00399FF0",
-  "ChangeThreadPriority@0x0039A030",
-  "RotateThreadReadyQueue@0x0039A050",
-  "GetThreadId@0x0039A090",
-  "ReferThreadStatus@0x0039A0A0",
-  "SleepThread@0x0039A0C0",
-  "WakeupThread@0x0039A0D0",
-  "iWakeupThread@0x0039A0E0",
-  "SuspendThread@0x0039A110",
-  "EndOfHeap@0x0039A180",
-  "CreateSema@0x0039A1A0",
-  "DeleteSema@0x0039A1B0",
-  "SignalSema@0x0039A1C0",
-  "iSignalSema@0x0039A1D0",
-  "WaitSema@0x0039A1E0",
-  "PollSema@0x0039A1F0",
-  "iPollSema@0x0039A200",
-  "ReferSemaStatus@0x0039A210",
-  "iReferSemaStatus@0x0039A220",
-  "SetOsdConfigParam@0x0039A240",
-  "GetOsdConfigParam@0x0039A250",
-  "FlushCache@0x0039A420",
-  "sceSifStopDma@0x0039A470",
-  "GsGetIMR@0x0039A4C0",
-  "GsPutIMR@0x0039A4E0",
-  "SetVSyncFlag@0x0039A510",
-  "sceSifDmaStat@0x0039A540",
-  "sceSifSetDma@0x0039A560",
-  "isceSifSetDma@0x0039A570",
-  "sceSifSetDChain@0x0039A580",
-  "isceSifSetDChain@0x0039A590",
-  "sceSifSetReg@0x0039A5A0",
-  "sceSifGetReg@0x0039A5B0",
-  "Deci2Call@0x0039A5D0",
-  "GetMemorySize@0x0039A600",
-  "InitTLB@0x0039A610",
+  "SetGsCrt@0x00399BE0",
+  "AddIntcHandler@0x00399CC0",
+  "AddIntcHandler@0x00399CD0",
+  "RemoveIntcHandler@0x00399CE0",
+  "AddDmacHandler@0x00399CF0",
+  "RemoveDmacHandler@0x00399D10",
+  "EnableIntc@0x00399D20",
+  "DisableIntc@0x00399D30",
+  "EnableDmac@0x00399D40",
+  "DisableDmac@0x00399D50",
+  "CreateThread@0x00399DE0",
+  "DeleteThread@0x00399DF0",
+  "StartThread@0x00399E00",
+  "ExitDeleteThread@0x00399E20",
+  "TerminateThread@0x00399E30",
+  "ChangeThreadPriority@0x00399E70",
+  "RotateThreadReadyQueue@0x00399E90",
+  "GetThreadId@0x00399ED0",
+  "ReferThreadStatus@0x00399EE0",
+  "SleepThread@0x00399F00",
+  "WakeupThread@0x00399F10",
+  "iWakeupThread@0x00399F20",
+  "SuspendThread@0x00399F50",
+  "EndOfHeap@0x00399FC0",
+  "CreateSema@0x00399FE0",
+  "DeleteSema@0x00399FF0",
+  "SignalSema@0x0039A000",
+  "iSignalSema@0x0039A010",
+  "WaitSema@0x0039A020",
+  "PollSema@0x0039A030",
+  "iPollSema@0x0039A040",
+  "ReferSemaStatus@0x0039A050",
+  "iReferSemaStatus@0x0039A060",
+  "SetOsdConfigParam@0x0039A080",
+  "GetOsdConfigParam@0x0039A090",
+  "FlushCache@0x0039A260",
+  "sceSifStopDma@0x0039A2B0",
+  "GsGetIMR@0x0039A300",
+  "GsPutIMR@0x0039A320",
+  "SetVSyncFlag@0x0039A350",
+  "sceSifDmaStat@0x0039A380",
+  "sceSifSetDma@0x0039A3A0",
+  "isceSifSetDma@0x0039A3B0",
+  "sceSifSetDChain@0x0039A3C0",
+  "isceSifSetDChain@0x0039A3D0",
+  "sceSifSetReg@0x0039A3E0",
+  "sceSifGetReg@0x0039A3F0",
+  "Deci2Call@0x0039A410",
+  "GetMemorySize@0x0039A440",
+  "InitTLB@0x0039A450",
 ]
 untracked_stubs = [
 ]
 skip = []
 
 [ghidra_export]
-function_count = 8437
-code_label_count = 45263
-csv_record_count = 53700
+function_count = 8436
+code_label_count = 45259
+csv_record_count = 53695
 stub_count = 50
 untracked_stub_count = 0
 skip_count = 0
-uncategorized_count = 8387
+uncategorized_count = 8386
 runtime_call_name_count = 656
 runtime_call_source = "embedded_ps2_call_list_snapshot"
