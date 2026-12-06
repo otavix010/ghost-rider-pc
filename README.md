@@ -1,6 +1,6 @@
 <h1 align="center">Ghost Rider — port nativo para PC</h1>
 
-<p align="center"><i>Ghost Rider (PS2, PAL): port nativo para PC por recompilação estática (PS2Recomp). Gera a partir da sua ISO. Em desenvolvimento.</i></p>
+<p align="center"><i>Ghost Rider (PS2, americano): port nativo para PC por recompilação estática (PS2Recomp). Gera a partir da sua ISO. Em desenvolvimento.</i></p>
 
 <p align="center">
   <a href="https://github.com/otavix010/ghost-rider-pc/commits/main"><img alt="Última atualização" src="https://img.shields.io/github/last-commit/otavix010/ghost-rider-pc?label=%C3%BAltima%20atualiza%C3%A7%C3%A3o"></a>
@@ -22,7 +22,7 @@
   <a href="#english-summary">English</a>
 </p>
 
-> **Projeto de fãs, sem fins lucrativos.** *Ghost Rider* é marca registrada da Marvel; o jogo foi publicado pela 2K Games; este projeto não tem relação com a Marvel nem a 2K Games. Este repositório **não contém o jogo**: você precisa da **sua própria cópia** do DVD (a versão europeia, **SLES-54317**).
+> **Projeto de fãs, sem fins lucrativos.** *Ghost Rider* é marca registrada da Marvel; o jogo foi publicado pela 2K Games; este projeto não tem relação com a Marvel nem a 2K Games. Este repositório **não contém o jogo**: você precisa da **sua própria cópia** do DVD (a versão americana, **SLUS-21306**).
 
 > [!IMPORTANT]
 > **Para jogar, baixe o [Otavix Launcher](https://github.com/otavix010/otavix-launcher/releases/latest).** Ele baixa este port, pede a sua ISO, gera o jogo no seu PC e o mantém atualizado. Para relatar um problema ou pedir algo, use **"Reportar problema"** na página do jogo no launcher: o relatório já vai com o log e as configurações, e é por ele que as correções saem mais rápido.
@@ -39,7 +39,7 @@ Como o código do jogo não pode ser distribuído, **o seu PC gera e compila a p
 
 ## Estado atual: em desenvolvimento
 
-Começando: inicia, carrega os módulos do IOP (inclusive os do RenderWare, que rodam num IOP emulado) e mostra a **primeira tela** (a caveira em chamas), mas ainda para logo em seguida, esperando a resposta de um desses módulos. Por enquanto, só para testes.
+Jogável nos nossos testes com o motor 0.1.39: passa pelos vídeos de abertura, pelo menu e pela escolha de dificuldade e entra na primeira fase com imagem e som; o personagem anda e ataca, o menu de pausa funciona, o cartão de memória é criado e lido, e o save state salva e carrega. Ainda em desenvolvimento: não jogamos o jogo inteiro e o desempenho ainda não foi medido.
 
 ## Plataformas
 
@@ -51,7 +51,7 @@ Começando: inicia, carrega os módulos do IOP (inclusive os do RenderWare, que 
 ## Requisitos
 
 - **Windows 10/11 64 bits**, com o **Visual Studio 2022 Build Tools** (C++ e CMake; o comando está em [Como gerar](#como-gerar)). O launcher confere isso para você.
-- A **sua ISO** do *Ghost Rider*, na versão europeia (PAL) (**SLES-54317**). O gerador confere o executável e, se não bater, diz se é outra edição (outra região ou versão) ou o mesmo disco com o executável modificado.
+- A **sua ISO** do *Ghost Rider*, na versão americana (**SLUS-21306**). O gerador confere o executável e, se não bater, diz se é outra edição (outra região ou versão) ou o mesmo disco com o executável modificado.
 - **Memória:** o gerador usa uns 3 GB de RAM por compilação em paralelo e escolhe o paralelismo pela memória livre; com pouca RAM funciona, só demora mais.
 - **Disco:** alguns GB livres para os arquivos do disco, o código traduzido e a compilação (um jogo desta família usa uns 5 GB; o seu pode variar com o tamanho do disco).
 - **AVX2 não é obrigatório**: o gerador detecta a CPU e usa as bibliotecas AVX2 ou SSE4.
@@ -69,8 +69,9 @@ FPS de jogo, no motor publicado, sem a resolução interna (1x). **Só colocamos
 
 ## Problemas conhecidos
 
-- Em desenvolvimento: ainda não medimos o desempenho nem listamos tudo que falta. Se encontrar algo, relate pelo launcher.
-- Esta é a **versão europeia (PAL)** apenas (SLES-54317); outras regiões e versões são recusadas pelo gerador, com o motivo.
+- Na tela de carregamento das fases aparece um bloco de textura com lixo num canto.
+- Nas versões anteriores do port, o jogo **parava na primeira tela** (a caveira em chamas) ou dizia que não havia cartão de memória. Os dois foram corrigidos nesta versão (motor 0.1.39 e cartão de memória pelo SIO2); se ainda acontecer com você, use "Reportar problema" no launcher.
+- Esta é a **versão americana** apenas (SLUS-21306); outras regiões e versões são recusadas pelo gerador, com o motivo.
 
 ## Como gerar
 
@@ -80,7 +81,7 @@ O [Otavix Launcher](https://github.com/otavix010/otavix-launcher/releases/latest
 
 ### À mão
 
-**1. O que você precisa ter:** a sua cópia do *Ghost Rider* **europeu** (SLES-54317, "Ghost Rider (Europe) (En,Fr,De,Es,It)") como imagem **.iso** do DVD. O gerador confere o executável do jogo pelo hash: outras versões não servem, porque o mapa de funções é o da europeia.
+**1. O que você precisa ter:** a sua cópia do *Ghost Rider* **americano** (SLUS-21306, "Ghost Rider (USA)") como imagem **.iso** do DVD. O gerador confere o executável do jogo pelo hash: outras versões não servem, porque o mapa de funções é o da americana.
 
 **2. Instale as ferramentas (uma vez só)**, num terminal:
 ```
@@ -106,7 +107,7 @@ Depois de atualizar o port, `gerar.cmd -RefazerDe 3` baixa o motor novo, retradu
 
 **Roda no Linux ou no SteamOS?** Ainda não: só o port de *God of War: Ascension* tem versão Linux (beta). Este roda no Windows.
 
-**O gerador disse "executável modificado" ou "edição diferente". E agora?** "Edição diferente" é outra região ou versão do disco; "executável modificado" é o mesmo disco com um executável alterado (patch, tradução, hack ou outra tiragem). Use uma cópia original sem modificações (SLES-54317).
+**O gerador disse "executável modificado" ou "edição diferente". E agora?** "Edição diferente" é outra região ou versão do disco; "executável modificado" é o mesmo disco com um executável alterado (patch, tradução, hack ou outra tiragem). Use uma cópia original sem modificações (SLUS-21306).
 
 **Saiu uma atualização do port. O que faço?** Atualize pelo launcher e gere de novo (`gerar.cmd -RefazerDe 3` à mão): ele baixa o motor novo, retraduz e recompila sem extrair o disco de novo.
 
@@ -127,11 +128,11 @@ Depois de atualizar o port, `gerar.cmd -RefazerDe 3` baixa o motor novo, retradu
 
 ## English summary
 
-A **native PC port** of *Ghost Rider* (PlayStation 2, 2007) made by **static recompilation** with the project's own PS2 engine. **Work in progress.**
+A **native PC port** of *Ghost Rider* (PlayStation 2, 2007) made by **static recompilation** with the project's own PS2 engine. **Work in progress**, playable in our tests with engine 0.1.39 (intro, menus, first level, memory card, save states).
 
 **Platforms:** Windows 10/11 only for now (Linux is not supported yet; only the *God of War: Ascension* port has a Linux beta). Performance is listed only where we measured it (see the table above); machines not listed are not measured yet. **Easiest: the [Otavix Launcher](https://github.com/otavix010/otavix-launcher/releases/latest).**
 
-**Bring your own game**: no game code or data here, only the function map (addresses) and translation settings. You need the **European** release (SLES-54317, Redump "Ghost Rider (Europe) (En,Fr,De,Es,It)") as an **.iso**. Install Visual Studio 2022 Build Tools with C++ and CMake (commands above), download this repository to a path without spaces, double-click **`gerar.cmd`** (it checks your ISO, extracts the disc files, downloads the prebuilt engine package (no Git needed), translates the game code on your PC and builds it, in 5 to 30 minutes), then play with **`jogar.cmd`**.
+**Bring your own game**: no game code or data here, only the function map (addresses) and translation settings. You need the **US** release (SLUS-21306, Redump "Ghost Rider (USA)") as an **.iso**. Install Visual Studio 2022 Build Tools with C++ and CMake (commands above), download this repository to a path without spaces, double-click **`gerar.cmd`** (it checks your ISO, extracts the disc files, downloads the prebuilt engine package (no Git needed), translates the game code on your PC and builds it, in 5 to 30 minutes), then play with **`jogar.cmd`**.
 
 License: our scripts are MIT; the engine package is not covered by it, and its third-party notices are in its `TERCEIROS.txt`. *Ghost Rider* is a trademark of Marvel; the game was published by 2K Games; this is a non-commercial fan project, not affiliated with or endorsed by Marvel or 2K Games.
 

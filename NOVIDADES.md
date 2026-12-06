@@ -3,6 +3,23 @@
 O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atualização tem um título
 "## <data> · <versão>" e o texto em português (### pt), inglês (### en) e espanhol (### es). As mais novas ficam em cima.
 
+## 06/12/2026 · 0.1.6
+### pt
+- **Jogável nos nossos testes:** com o motor PS2 0.1.39, o jogo passa da primeira tela (a caveira em chamas), mostra os vídeos de abertura, o menu e a escolha de dificuldade e entra na primeira fase com imagem e som; o save state salva e carrega.
+- **Cartão de memória:** o jogo usa um driver próprio de cartão, que agora o encontra (antes dizia "No memory card inserted").
+- **Edição americana:** o port passa a ser da versão americana (SLUS-21306, "Ghost Rider (USA)"); a europeia não serve mais.
+- **Gerador atual:** linha de progresso na compilação, ícone da capa e o gerador do Linux (`scripts/linux/gerar.sh`, ainda não testado com este jogo).
+### en
+- **Playable in our tests:** with PS2 engine 0.1.39, the game gets past the first screen (the flaming skull), shows the intro videos, the menu and the difficulty choice and enters the first level with picture and sound; save states save and load.
+- **Memory card:** the game uses its own memory card driver, which now finds the card (it used to say "No memory card inserted").
+- **US edition:** the port now uses the US release (SLUS-21306, "Ghost Rider (USA)"); the European one no longer works.
+- **Current generator:** build progress line, cover icon and the Linux generator (`scripts/linux/gerar.sh`, not yet tested with this game).
+### es
+- **Jugable en nuestras pruebas:** con el motor PS2 0.1.39, el juego pasa de la primera pantalla (la calavera en llamas), muestra los vídeos de introducción, el menú y la elección de dificultad y entra en la primera fase con imagen y sonido; el save state guarda y carga.
+- **Tarjeta de memoria:** el juego usa su propio controlador de tarjeta, que ahora la encuentra (antes decía "No memory card inserted").
+- **Edición estadounidense:** el port pasa a ser de la versión estadounidense (SLUS-21306, "Ghost Rider (USA)"); la europea ya no sirve.
+- **Generador actual:** línea de progreso en la compilación, icono de la portada y el generador de Linux (`scripts/linux/gerar.sh`, aún no probado con este juego).
+
 ## 02/12/2026 · 0.1.5
 ### pt
 - **Pasta no lugar da ISO:** se você escolher uma pasta, o gerador usa a .iso que estiver nela (até 2 níveis abaixo, como o launcher). Sem nenhuma, ele diz o que achou na pasta (ISO compactada, imagem em outro formato, arquivos extraídos do disco, imagem incompleta ou pasta vazia), em português, inglês e espanhol, em vez de um erro genérico.
