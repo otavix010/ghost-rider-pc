@@ -3,6 +3,14 @@
 O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atualização tem um título
 "## <data> · <versão>" e o texto em português (### pt), inglês (### en) e espanhol (### es). As mais novas ficam em cima.
 
+## 07/12/2026 · 0.1.8
+### pt
+- **Linux / SteamOS (beta):** com o motor PS2 0.1.42, o jogo não para mais no primeiro vídeo no Linux. Ele já pode ser gerado com `scripts/linux/gerar.sh --iso <a sua ISO>` e jogado pelo Proton com `jogar.sh`, ou pelo launcher (versão Linux). Testamos num portátil com Linux (Legion Go S): gera do zero, passa pelos vídeos e pelo menu, joga, e o save state salva e carrega. Use o GE-Proton (testado: GE-Proton 11). No Windows nada muda.
+### en
+- **Linux / SteamOS (beta):** with PS2 engine 0.1.42, the game no longer stops on the first video on Linux. It can now be generated with `scripts/linux/gerar.sh --iso <your ISO>` and played through Proton with `jogar.sh`, or through the launcher (Linux version). We tested on a Linux handheld (Legion Go S): it generates from scratch, gets through the videos and the menu, plays, and save states save and load. Use GE-Proton (tested: GE-Proton 11). Nothing changes on Windows.
+### es
+- **Linux / SteamOS (beta):** con el motor PS2 0.1.42, el juego ya no se detiene en el primer video en Linux. Ahora se puede generar con `scripts/linux/gerar.sh --iso <tu ISO>` y jugar por Proton con `jogar.sh`, o por el launcher (versión Linux). Lo probamos en una portátil con Linux (Legion Go S): se genera desde cero, pasa los videos y el menú, se juega, y el save state guarda y carga. Usa GE-Proton (probado: GE-Proton 11). En Windows no cambia nada.
+
 ## 07/12/2026 · 0.1.7
 ### pt
 - **Não para mais na tela de carregamento (Windows):** em PCs mais fracos o jogo podia ficar parado na caveira em chamas. O motor PS2 0.1.42 garante ao jogo uma parte mínima de cada quadro quando o PC não dá conta; nesses PCs ele fica um pouco mais lento no carregamento, em vez de travar. No nosso PC principal o carregamento inicial também ficou mais rápido. No Linux, onde o jogo parava no primeiro vídeo, a correção ainda está em teste.

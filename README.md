@@ -6,7 +6,7 @@
   <a href="https://github.com/otavix010/ghost-rider-pc/commits/main"><img alt="Última atualização" src="https://img.shields.io/github/last-commit/otavix010/ghost-rider-pc?label=%C3%BAltima%20atualiza%C3%A7%C3%A3o"></a>
   <a href="https://github.com/otavix010/otavix-launcher/releases/latest"><img alt="Baixar o Otavix Launcher" src="https://img.shields.io/badge/Otavix%20Launcher-baixar-b00020"></a>
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%2F11-0078d4">
-  <img alt="Linux: em teste" src="https://img.shields.io/badge/Linux-em%20teste-lightgrey">
+  <img alt="Linux / SteamOS: beta" src="https://img.shields.io/badge/Linux%20%2F%20SteamOS-beta-e0a000">
 </p>
 
 <p align="center">
@@ -45,8 +45,8 @@ Jogável nos nossos testes com o motor 0.1.42: passa pelos vídeos de abertura, 
 
 | | **Windows** | **Linux / SteamOS** |
 |---|---|---|
-| Situação | **em desenvolvimento** (este port) | **em teste** (ainda não validado com este jogo) |
-| Como jogar | pelo launcher, ou `gerar.cmd` e `jogar.cmd` | o gerador do Linux (`scripts/linux/gerar.sh`) já vem no port, mas ainda não o validamos com este jogo; por enquanto, use o Windows |
+| Situação | **em desenvolvimento** (este port) | **beta** (pelo Proton) |
+| Como jogar | pelo launcher, ou `gerar.cmd` e `jogar.cmd` | pelo launcher (versão Linux), ou `scripts/linux/gerar.sh --iso <sua ISO>` e `jogar.sh` |
 
 ## Requisitos
 
@@ -65,12 +65,12 @@ FPS de jogo, no motor publicado, sem a resolução interna (1x). **Só colocamos
 | **PC 1** | Ryzen 7 9800X3D | RTX 5080 | ainda não medido |
 | **PC 2** | Core i5-11400F | RX 9060 XT | não medido |
 | **Notebook** | Core i5-10300H (4/8) | GTX 1650 | não medido |
-| **Portátil** | Legion Go S (Linux) | Radeon 780M | ainda não testado |
+| **Portátil** | Legion Go S (Linux) | Radeon 780M | roda pelo Proton (gerado do zero, jogado, save state salva e carrega); FPS ainda não medido |
 
 ## Problemas conhecidos
 
 - Na tela de carregamento das fases aparece um bloco de textura com lixo num canto.
-- Até a versão 0.1.6, em PCs mais fracos o jogo podia ficar parado na tela de carregamento (a caveira em chamas) e, no Linux, no primeiro vídeo. No Windows, corrigido na 0.1.7 (motor 0.1.42); no Linux, a correção ainda está em teste. Se ainda acontecer com você, use "Reportar problema" no launcher.
+- Até a versão 0.1.6, em PCs mais fracos o jogo podia ficar parado na tela de carregamento (a caveira em chamas) e, no Linux, no primeiro vídeo. Corrigido na 0.1.7 (motor 0.1.42) no Windows e confirmado no Linux na 0.1.8. Se ainda acontecer com você, use "Reportar problema" no launcher.
 - O aviso de "não há cartão de memória" das versões anteriores foi corrigido no motor 0.1.39 (cartão de memória pelo SIO2).
 - Esta é a **versão americana** apenas (SLUS-21306); outras regiões e versões são recusadas pelo gerador, com o motivo.
 
@@ -106,7 +106,7 @@ Depois de atualizar o port, `gerar.cmd -RefazerDe 3` baixa o motor novo, retradu
 
 **Este repositório tem o jogo?** Não. Você precisa da sua própria cópia do DVD; o gerador monta o port no seu PC a partir da sua ISO.
 
-**Roda no Linux ou no SteamOS?** Ainda não validamos este jogo no Linux. O gerador do Linux (`scripts/linux/gerar.sh`) já vem no port e funciona com os outros ports de PS2 (beta, pelo Proton); quando este passar no nosso teste, o launcher e este README avisam.
+**Roda no Linux ou no SteamOS?** Sim, em beta, pelo Proton. Use o GE-Proton (testado: GE-Proton 11; outros Proton podem funcionar, mas não foram testados), instalado na Steam, e abra a Steam uma vez; depois use o launcher (versão Linux) ou gere com `scripts/linux/gerar.sh --iso <sua ISO>` e jogue com `jogar.sh`. Na primeira vez o gerador baixa as ferramentas de compilação (o LLVM e o SDK do Windows); quem já gerou outro port não baixa de novo. Testamos num portátil com Linux (Legion Go S): gera do zero, joga e o save state salva e carrega.
 
 **O gerador disse "executável modificado" ou "edição diferente". E agora?** "Edição diferente" é outra região ou versão do disco; "executável modificado" é o mesmo disco com um executável alterado (patch, tradução, hack ou outra tiragem). Use uma cópia original sem modificações (SLUS-21306).
 
@@ -131,7 +131,7 @@ Depois de atualizar o port, `gerar.cmd -RefazerDe 3` baixa o motor novo, retradu
 
 A **native PC port** of *Ghost Rider* (PlayStation 2, 2007) made by **static recompilation** with the project's own PS2 engine. **Work in progress**, playable in our tests with engine 0.1.39 (intro, menus, first level, memory card, save states).
 
-**Platforms:** Windows 10/11 for now (the Linux generator, `scripts/linux/gerar.sh`, is included but not yet validated with this game; the other PS2 ports run on Linux in beta through Proton). Performance is listed only where we measured it (see the table above); machines not listed are not measured yet. **Easiest: the [Otavix Launcher](https://github.com/otavix010/otavix-launcher/releases/latest).**
+**Platforms:** Windows 10/11, and Linux / SteamOS in beta through Proton (tested with GE-Proton 11; other Proton versions may work but were not tested; install it in Steam, then use the Linux launcher or `scripts/linux/gerar.sh --iso <your ISO>` and `jogar.sh`). Performance is listed only where we measured it (see the table above); machines not listed are not measured yet. **Easiest: the [Otavix Launcher](https://github.com/otavix010/otavix-launcher/releases/latest).**
 
 **Bring your own game**: no game code or data here, only the function map (addresses) and translation settings. You need the **US** release (SLUS-21306, Redump "Ghost Rider (USA)") as an **.iso**. Install Visual Studio 2022 Build Tools with C++ and CMake (commands above), download this repository to a path without spaces, double-click **`gerar.cmd`** (it checks your ISO, extracts the disc files, downloads the prebuilt engine package (no Git needed), translates the game code on your PC and builds it, in 5 to 30 minutes), then play with **`jogar.cmd`**.
 
