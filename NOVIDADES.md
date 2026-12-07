@@ -3,6 +3,17 @@
 O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atualização tem um título
 "## <data> · <versão>" e o texto em português (### pt), inglês (### en) e espanhol (### es). As mais novas ficam em cima.
 
+## 07/12/2026 · 0.1.7
+### pt
+- **Não para mais na tela de carregamento:** em PCs mais fracos o jogo podia ficar parado na caveira em chamas e, no Linux, no primeiro vídeo. O motor PS2 0.1.42 garante ao jogo uma parte mínima de cada quadro quando o PC não dá conta; nesses PCs ele fica um pouco mais lento no carregamento, em vez de travar. No nosso PC principal o carregamento inicial também ficou mais rápido.
+- **Gerador:** recompila o jogo quando o código traduzido é mais novo que o executável; no Linux, as mensagens de Proton citam o GE-Proton (testado: GE-Proton 11).
+### en
+- **No longer stops on the loading screen:** on slower PCs the game could stay stuck on the flaming skull and, on Linux, on the first video. PS2 engine 0.1.42 guarantees the game a minimum share of each frame when the PC cannot keep up; on those PCs loading is a little slower instead of freezing. On our main PC the first load also got faster.
+- **Generator:** rebuilds the game when the translated code is newer than the executable; on Linux, the Proton messages point to GE-Proton (tested: GE-Proton 11).
+### es
+- **Ya no se detiene en la pantalla de carga:** en PC más modestos el juego podía quedarse detenido en la calavera en llamas y, en Linux, en el primer video. El motor PS2 0.1.42 le garantiza al juego una parte mínima de cada cuadro cuando el PC no da abasto; en esos PC la carga es un poco más lenta en lugar de trabarse. En nuestro PC principal la carga inicial también se volvió más rápida.
+- **Generador:** recompila el juego cuando el código traducido es más nuevo que el ejecutable; en Linux, los mensajes de Proton mencionan GE-Proton (probado: GE-Proton 11).
+
 ## 06/12/2026
 ### pt
 - **Conhecido:** em PCs mais fracos o jogo pode ficar parado na tela de carregamento (a caveira em chamas) e, no Linux, no primeiro vídeo; ainda investigamos.
