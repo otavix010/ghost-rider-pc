@@ -70,7 +70,7 @@ FPS de jogo, no motor publicado, sem a resolução interna (1x). **Só colocamos
 ## Problemas conhecidos
 
 - Na tela de carregamento das fases aparece um bloco de textura com lixo num canto.
-- Até a versão 0.1.6, em PCs mais fracos o jogo podia ficar parado na tela de carregamento (a caveira em chamas) e, no Linux, no primeiro vídeo. Corrigido na 0.1.7 (motor 0.1.42); se ainda acontecer com você, use "Reportar problema" no launcher.
+- Até a versão 0.1.6, em PCs mais fracos o jogo podia ficar parado na tela de carregamento (a caveira em chamas) e, no Linux, no primeiro vídeo. No Windows, corrigido na 0.1.7 (motor 0.1.42); no Linux, a correção ainda está em teste. Se ainda acontecer com você, use "Reportar problema" no launcher.
 - O aviso de "não há cartão de memória" das versões anteriores foi corrigido no motor 0.1.39 (cartão de memória pelo SIO2).
 - Esta é a **versão americana** apenas (SLUS-21306); outras regiões e versões são recusadas pelo gerador, com o motivo.
 
