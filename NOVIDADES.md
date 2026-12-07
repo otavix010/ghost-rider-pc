@@ -3,6 +3,14 @@
 O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atualização tem um título
 "## <data> · <versão>" e o texto em português (### pt), inglês (### en) e espanhol (### es). As mais novas ficam em cima.
 
+## 06/12/2026
+### pt
+- **Conhecido:** em PCs mais fracos o jogo pode ficar parado na tela de carregamento (a caveira em chamas) e, no Linux, no primeiro vídeo; ainda investigamos.
+### en
+- **Known issue:** on slower PCs the game may stay stuck on the loading screen (the flaming skull) and, on Linux, on the first video; we are still investigating.
+### es
+- **Problema conocido:** en PC más modestos el juego puede quedarse detenido en la pantalla de carga (la calavera en llamas) y, en Linux, en el primer video; todavía lo investigamos.
+
 ## 06/12/2026 · 0.1.6
 ### pt
 - **Jogável nos nossos testes:** com o motor PS2 0.1.39, o jogo passa da primeira tela (a caveira em chamas), mostra os vídeos de abertura, o menu e a escolha de dificuldade e entra na primeira fase com imagem e som; o save state salva e carrega.

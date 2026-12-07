@@ -70,7 +70,8 @@ FPS de jogo, no motor publicado, sem a resolução interna (1x). **Só colocamos
 ## Problemas conhecidos
 
 - Na tela de carregamento das fases aparece um bloco de textura com lixo num canto.
-- Nas versões anteriores do port, o jogo **parava na primeira tela** (a caveira em chamas) ou dizia que não havia cartão de memória. Os dois foram corrigidos nesta versão (motor 0.1.39 e cartão de memória pelo SIO2); se ainda acontecer com você, use "Reportar problema" no launcher.
+- **Conhecido:** em PCs mais fracos o jogo pode ficar parado na tela de carregamento (a caveira em chamas) e, no Linux, no primeiro vídeo; ainda investigamos. No nosso PC principal ele abre e joga normalmente. Se acontecer com você, use "Reportar problema" no launcher.
+- O aviso de "não há cartão de memória" das versões anteriores foi corrigido no motor 0.1.39 (cartão de memória pelo SIO2).
 - Esta é a **versão americana** apenas (SLUS-21306); outras regiões e versões são recusadas pelo gerador, com o motivo.
 
 ## Como gerar
@@ -131,6 +132,8 @@ Depois de atualizar o port, `gerar.cmd -RefazerDe 3` baixa o motor novo, retradu
 A **native PC port** of *Ghost Rider* (PlayStation 2, 2007) made by **static recompilation** with the project's own PS2 engine. **Work in progress**, playable in our tests with engine 0.1.39 (intro, menus, first level, memory card, save states).
 
 **Platforms:** Windows 10/11 for now (the Linux generator, `scripts/linux/gerar.sh`, is included but not yet validated with this game; the other PS2 ports run on Linux in beta through Proton). Performance is listed only where we measured it (see the table above); machines not listed are not measured yet. **Easiest: the [Otavix Launcher](https://github.com/otavix010/otavix-launcher/releases/latest).**
+
+**Known issue:** on slower PCs the game may stay stuck on the loading screen (the flaming skull) and, on Linux, on the first video; we are still investigating. On our main PC it starts and plays normally.
 
 **Bring your own game**: no game code or data here, only the function map (addresses) and translation settings. You need the **US** release (SLUS-21306, Redump "Ghost Rider (USA)") as an **.iso**. Install Visual Studio 2022 Build Tools with C++ and CMake (commands above), download this repository to a path without spaces, double-click **`gerar.cmd`** (it checks your ISO, extracts the disc files, downloads the prebuilt engine package (no Git needed), translates the game code on your PC and builds it, in 5 to 30 minutes), then play with **`jogar.cmd`**.
 
