@@ -6,10 +6,13 @@ O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atual
 ## 25/12/2026 · 0.1.14
 ### pt
 - **Imagem:** as telas de carregamento, de título e de créditos não aparecem mais embaralhadas, com blocos trocados.
+- **Save state:** os estados salvos nas versões anteriores não carregam nesta: crie um novo depois de atualizar. O salvamento do próprio jogo continua valendo.
 ### en
 - **Graphics:** the loading, title and credits screens no longer appear scrambled, with misplaced blocks.
+- **Save states:** states saved in earlier versions do not load in this one: create a new one after updating. The game's own saves still work.
 ### es
 - **Imagen:** las pantallas de carga, de título y de créditos ya no aparecen desordenadas, con bloques fuera de lugar.
+- **Estados guardados:** los estados guardados en versiones anteriores no cargan en esta: crea uno nuevo después de actualizar. Las partidas guardadas del propio juego siguen sirviendo.
 
 ## 24/12/2026 · 0.1.13
 ### pt
