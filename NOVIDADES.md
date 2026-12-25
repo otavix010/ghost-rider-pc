@@ -3,6 +3,14 @@
 O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atualização tem um título
 "## <data> · <versão>" e o texto em português (### pt), inglês (### en) e espanhol (### es). As mais novas ficam em cima.
 
+## 25/12/2026 · 0.1.14
+### pt
+- **Imagem:** as telas de carregamento, de título e de créditos não aparecem mais embaralhadas, com blocos trocados.
+### en
+- **Graphics:** the loading, title and credits screens no longer appear scrambled, with misplaced blocks.
+### es
+- **Imagen:** las pantallas de carga, de título y de créditos ya no aparecen desordenadas, con bloques fuera de lugar.
+
 ## 24/12/2026 · 0.1.13
 ### pt
 - **Gerador:** quando falta o Visual Studio Build Tools ou o Windows SDK, a mensagem do gerador agora aparece em português, inglês e espanhol.
